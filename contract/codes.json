@@ -190,21 +190,21 @@
   },
   "LINE_NOT_BUILT": {
     "meaning": "The workflow does not build this kind of file for the link's Koios line.",
-    "docs": "when-a-release-does-not-publish",
+    "docs": "the-workflow-does-not-build-what-the-link-asks-for",
     "retry": "no",
     "stops_run": false,
     "reported": false
   },
   "BUILDER_NOT_LOCKED": {
     "meaning": "The workflow does not carry the exact builder the link asks for.",
-    "docs": "when-a-release-does-not-publish",
+    "docs": "the-workflow-does-not-build-what-the-link-asks-for",
     "retry": "no",
     "stops_run": false,
     "reported": false
   },
   "PLAN_CHANGED": {
     "meaning": "The link's branch, Koios line or builder changed while the run was building.",
-    "docs": "when-a-release-does-not-publish",
+    "docs": "the-workflow-does-not-build-what-the-link-asks-for",
     "retry": "no",
     "stops_run": false,
     "reported": false
