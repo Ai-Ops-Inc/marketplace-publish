@@ -150,11 +150,17 @@ def test_no_secret_follows_a_redirect(
     assert len(github.asked) == before
 
 
+OVERWRITTEN = {"x-ms-error-code": "UnauthorizedBlobOverwrite"}
+
+
 @pytest.mark.parametrize(
     ("answers", "puts", "code"),
     [
         ([Answer(503), Answer(body=None), Answer(201)], 3, None),
         ([Answer(200)], 1, None),
+        # The address takes a file once: an answer was lost, and the file was stored.
+        ([Answer(body=None), Answer(409)], 2, None),
+        ([Answer(body=None), Answer(403, headers=OVERWRITTEN)], 2, None),
         ([Answer(403)], 1, "NOT_STORED"),
         ([Answer(500)], door.STORE_TRIES, "NOT_STORED"),
     ],

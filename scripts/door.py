@@ -45,6 +45,8 @@ LAST_SECONDS = 10
 # A request the portal keeps failing on is one it cannot read.
 SERVER_ERRORS = 3
 STORE_TRIES = 6
+# How Azure refuses a PUT that would replace a stored file.
+OVERWRITES = "UnauthorizedBlobOverwrite"
 
 
 class Refused(Exception):
@@ -159,6 +161,12 @@ def read_json(response: Any) -> Any:
 def asked_to_wait(response: Any) -> float:
     asked = response.headers.get("Retry-After") or ""
     return float(asked) if asked.isascii() and asked.isdigit() else 0
+
+
+def _is_stored(response: Any) -> bool:
+    return (
+        response.status == 409 or response.headers.get("x-ms-error-code") == OVERWRITES
+    )
 
 
 def encoded(body: Any) -> bytes:
@@ -310,6 +318,7 @@ class Portal:
         return started
 
     def store(self, link: str, started: dict[str, Any], path: Path) -> None:
+        """PUT the file. Its address takes it once, so a PUT repeated after a lost answer may find it stored."""
         headers = {
             **started["headers"],
             "Content-Type": "application/octet-stream",
@@ -329,7 +338,7 @@ class Portal:
                     "The portal's storage",
                     self.budget.timeout(STORE_SECONDS),
                 ) as response:
-                    if response.status < 300:
+                    if response.status < 300 or _is_stored(response):
                         return
                     said = f"The portal's storage did not take the file ({response.status})."
                     if response.status >= 500 or response.status in (408, 429):
