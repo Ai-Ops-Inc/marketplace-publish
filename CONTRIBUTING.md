@@ -104,10 +104,11 @@ In the other order, the watch fails and `v1` cannot move until the release is ac
 1. **Run Move v1** with the version before it. New runs of `@v1` and a publisher's *Re-run all
    jobs* then take that one. A run of a pull request can hold up Move v1 and Release, because
    any workflow of the repository can name their concurrency group. Cancel that run.
-2. **Only when the release is unsafe:** have each portal in service stop accepting it, for the
-   callers that pin its commit and for *Re-run failed jobs*. The Workflows tab has no action
-   for that, so it takes a change to the portal. Every run at the commit then fails with
-   `WORKFLOW_NOT_ACCEPTED`.
+2. **Only when the release is unsafe:** have staff of each portal in service block the commit,
+   for the callers that pin it and for *Re-run failed jobs*: Staff › Moderation › Workflows,
+   open the release, **Block the commit**, with a reason. Every run at the commit then fails
+   with `WORKFLOW_NOT_ACCEPTED`, an upload in progress included. If only a builder is bad,
+   **Block** its lock there instead.
 3. **Release the correction** as the next version, and move `v1` to it.
 
 The first release has none before it. If it is only broken, leave `v1` where it is and release
