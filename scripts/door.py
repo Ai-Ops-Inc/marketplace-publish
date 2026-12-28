@@ -45,8 +45,6 @@ LAST_SECONDS = 10
 # A request the portal keeps failing on is one it cannot read.
 SERVER_ERRORS = 3
 STORE_TRIES = 6
-# How Azure refuses a PUT that would replace a stored file.
-OVERWRITES = "UnauthorizedBlobOverwrite"
 
 
 class Refused(Exception):
@@ -161,12 +159,6 @@ def read_json(response: Any) -> Any:
 def asked_to_wait(response: Any) -> float:
     asked = response.headers.get("Retry-After") or ""
     return float(asked) if asked.isascii() and asked.isdigit() else 0
-
-
-def _is_stored(response: Any) -> bool:
-    return (
-        response.status == 409 or response.headers.get("x-ms-error-code") == OVERWRITES
-    )
 
 
 def encoded(body: Any) -> bytes:
@@ -318,7 +310,11 @@ class Portal:
         return started
 
     def store(self, link: str, started: dict[str, Any], path: Path) -> None:
-        """PUT the file. Its address takes it once, so a PUT repeated after a lost answer may find it stored."""
+        """PUT the file, again when there was no answer.
+
+        The address takes the file once and for a limited time, so it may refuse a
+        repeat of a PUT that stored the file. The portal's read then says what arrived.
+        """
         headers = {
             **started["headers"],
             "Content-Type": "application/octet-stream",
@@ -327,7 +323,11 @@ class Portal:
         if started["send_grant"]:
             headers[GRANT_HEADER] = self.link(link)["grant"]
 
+        repeats = False
+
         def attempt() -> None:
+            nonlocal repeats
+            repeat, repeats = repeats, True
             with path.open("rb") as file:
                 request = urllib.request.Request(
                     started["url"], data=file, method="PUT", headers=headers
@@ -338,7 +338,9 @@ class Portal:
                     "The portal's storage",
                     self.budget.timeout(STORE_SECONDS),
                 ) as response:
-                    if response.status < 300 or _is_stored(response):
+                    if response.status < 300 or (
+                        repeat and response.status in (403, 409)
+                    ):
                         return
                     said = f"The portal's storage did not take the file ({response.status})."
                     if response.status >= 500 or response.status in (408, 429):
