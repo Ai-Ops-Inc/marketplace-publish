@@ -1,0 +1,91 @@
+# Publishes main's commit as an immutable release. v1 stays where it is: move-v1.yml moves
+# it once every portal in service accepts the release.
+name: Release
+run-name: Release ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The release's number, such as v1.2.0, or v1.2.0-rc.1 for a pre-release.
+        type: string
+        required: true
+
+permissions: {}
+
+# With move-v1.yml: one run at a time writes tags.
+concurrency:
+  group: tags
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      notes: ${{ steps.release.outputs.notes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/install_tools.py
+      # What is wrong with the number, or what the release changes, for whoever approves it.
+      - name: Compare with the last release
+        id: release
+        env:
+          VERSION: ${{ inputs.version }}
+        run: python scripts/check_release.py "$VERSION"
+      - name: Check the repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/check.sh
+      - name: Check the locks against PyPI and OSV
+        run: python scripts/lock.py verify
+
+  release:
+    name: Release
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      # The ruleset for v* tags lets nobody but this key write them. The key stays in the
+      # checkout for the push below, and no code of a pull request or a package runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ssh-key: ${{ secrets.TAG_DEPLOY_KEY }} # zizmor: ignore[artipacked]
+      - name: Tag the commit
+        run: git push origin "$GITHUB_SHA:refs/tags/$VERSION"
+      # Each step leaves alone what an earlier attempt did.
+      - name: Publish the release
+        env:
+          NOTES: ${{ needs.check.outputs.notes }}
+        run: |
+          draft() { gh release view "$VERSION" --json isDraft --jq .isDraft 2> /dev/null || true; }
+          if [[ -z "$(draft)" ]]; then
+            options=(--draft --verify-tag --title "$VERSION" --notes-file -)
+            if [[ "$VERSION" == *-rc.* ]]; then options+=(--prerelease); fi
+            jq -r . <<< "$NOTES" | gh release create "$VERSION" "${options[@]}"
+          fi
+          if [[ "$(draft)" != "false" ]]; then
+            gh release edit "$VERSION" --draft=false
+          fi
+      - name: Check that the release is immutable
+        run: |
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$VERSION" --jq .immutable)" != "true" ]]; then
+            echo "::error::$VERSION is not immutable, so no portal accepts it. Turn on immutable releases in the repository's settings, then release the next number."
+            exit 1
+          fi

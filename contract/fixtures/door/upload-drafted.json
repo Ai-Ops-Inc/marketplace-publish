@@ -1,0 +1,14 @@
+{
+  "request": "GET uploads/{upload}",
+  "status": 200,
+  "answer": {
+    "status": "READY",
+    "outcome": "DRAFTED",
+    "message": "Draft 1.5.0 is ready to publish. It was not published at once: v1.5.0 is not on main, the branch the listing is linked to.",
+    "refusal_code": "",
+    "refusal_message": "",
+    "version": "1.5.0",
+    "url": "https://portal.ai-ops.com/marketplace/northfield/energy-library/publish?version=1.5.0&step=3",
+    "retry_after": null
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "request": "POST uploads",
+  "status": 200,
+  "answer": {
+    "skipped": "1.5.0 is already on Energy library."
+  }
+}

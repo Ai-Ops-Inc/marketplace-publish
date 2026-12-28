@@ -1,0 +1,96 @@
+# Checks a pull request and the merge queue's commit, and main when someone runs it by hand.
+# ci-ok is the one required check.
+name: CI
+
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      locks: ${{ steps.locks.outputs.locks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/install_tools.py
+      - name: List the locks
+        id: locks
+        run: echo "locks=$(python scripts/lock.py matrix)" >> "$GITHUB_OUTPUT"
+      - name: Check the repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/check.sh
+
+  locks:
+    name: Locks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/install_tools.py
+      - name: Check the locks against PyPI and OSV
+        run: python scripts/lock.py verify
+
+  fixtures:
+    name: Build with ${{ matrix.builder }} for Koios ${{ matrix.line }}
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include: ${{ fromJSON(needs.checks.outputs.locks) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/install_tools.py
+      # After the tools, which need the runner's own Python.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build and check each fixture
+        env:
+          LINE: ${{ matrix.line }}
+          BUILDER: ${{ matrix.builder }}
+        run: .venv/bin/python scripts/lock.py fixtures "$LINE" "$BUILDER"
+
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [checks, locks, fixtures]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      # A job that was skipped, canceled or never got a runner is not a pass.
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do [[ "$result" == "success" ]]; done

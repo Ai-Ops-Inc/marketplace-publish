@@ -1,0 +1,14 @@
+name: Ai-OPs Marketplace
+on:
+  release:
+    types: [published]
+  pull_request:
+permissions: {}
+jobs:
+  marketplace:
+    uses: Ai-Ops-Inc/marketplace-publish/.github/workflows/publish.yml@v1
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      organization: your-organization

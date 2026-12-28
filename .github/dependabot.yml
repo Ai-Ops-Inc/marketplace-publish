@@ -1,0 +1,24 @@
+version: 2
+updates:
+  # Moves each action's commit and the tag in its comment. A new action version changes what
+  # runs in publishers' repositories, so read its changes before merging.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # A version that is taken back is most often taken back in its first days.
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+  # The development tools. The locks under locks/ are written by scripts/lock.py alone.
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      tools:
+        patterns: ["*"]

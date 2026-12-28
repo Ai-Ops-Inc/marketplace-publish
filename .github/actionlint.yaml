@@ -1,0 +1,5 @@
+paths:
+  .github/workflows/publish.yml:
+    ignore:
+      # GitHub added both on Sep 3, 2026, after actionlint 1.7.12.
+      - 'property "workflow_(sha|repository)" is not defined'

@@ -1,0 +1,3 @@
+# numpy-financial needs numpy, which Koios carries and the stack leaves out.
+numpy-financial==1.0.0
+-r meters.txt

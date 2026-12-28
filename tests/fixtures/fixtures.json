@@ -1,0 +1,27 @@
+[
+  {
+    "repository": "acme-controls",
+    "folder": "libraries/acme_tools",
+    "kind": "kcl",
+    "file": "acme_tools-1.2.0.kcl",
+    "holds": ["acme_tools/meter.py", "acme_tools/filters/median.py", "acme_tools/units.py"],
+    "leaves_out": ["deps/"]
+  },
+  {
+    "repository": "acme-blend",
+    "folder": "",
+    "kind": "kcl",
+    "file": "acme_blend-0.3.1.kcl",
+    "holds": ["acme_blend/ratio.py", "acme_blend/limits.py"],
+    "leaves_out": ["deps/", "acme_blend/tests/"]
+  },
+  {
+    "repository": "acme-stacks",
+    "folder": "stacks/field_tools",
+    "kind": "kps",
+    "name": "Field Tools",
+    "file": "Field-Tools.kps",
+    "holds": ["wheels/numpy_financial-1.0.0-", "wheels/minimalmodbus-", "wheels/pyserial-"],
+    "leaves_out": ["wheels/numpy-"]
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "latest": "1.x",
+  "lines": {
+    "1.x": {
+      "python": "3.12",
+      "builder": "1.3.3",
+      "builders": {
+        "1.3.3": "44183eda580ed96059227406b357adb4f739ab80fa1e42148ae1386ce7f6c6ac"
+      },
+      "kinds": [
+        "KCL",
+        "KPS"
+      ],
+      "stack_platforms": [
+        "manylinux_2_28_x86_64",
+        "manylinux_2_28_aarch64"
+      ]
+    }
+  }
+}

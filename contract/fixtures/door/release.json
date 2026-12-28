@@ -1,0 +1,205 @@
+{
+  "request": "POST token",
+  "status": 200,
+  "answer": {
+    "expires_in": 900,
+    "skipped": "",
+    "links": [
+      {
+        "link": "00000000-0000-4000-8000-000000000001",
+        "grant": "grant-1",
+        "folder": "",
+        "publishes": true,
+        "publish_mode": "PUBLISH",
+        "trigger": "RELEASE",
+        "addressed": true,
+        "siblings": 1,
+        "keys": [
+          "energy_library",
+          "energy-library"
+        ],
+        "listing": {
+          "title": "Energy library",
+          "slug": "energy-library",
+          "kind": "KCL",
+          "extension": ".kcl",
+          "max_bytes": 524288000,
+          "package_name": "energy_library",
+          "versions": [
+            "1.4.0"
+          ],
+          "url": "https://portal.ai-ops.com/marketplace/northfield/energy-library"
+        },
+        "plan": {
+          "skip": "",
+          "refused": null,
+          "version": "2.2.0",
+          "branch": "main",
+          "build": {
+            "requested": "1.x",
+            "line": "1.x",
+            "builder": "1.3.4",
+            "python": "3.12",
+            "lock_sha256": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+            "name": "energy_library",
+            "stack_platforms": [
+              "manylinux2014_x86_64"
+            ]
+          },
+          "build_refused": null
+        }
+      },
+      {
+        "link": "00000000-0000-4000-8000-000000000002",
+        "grant": "grant-2",
+        "folder": "bacnet",
+        "publishes": true,
+        "publish_mode": "PUBLISH",
+        "trigger": "RELEASE",
+        "addressed": true,
+        "siblings": 1,
+        "keys": [
+          "bacnet-ip"
+        ],
+        "listing": {
+          "title": "BACnet/IP",
+          "slug": "bacnet-ip",
+          "kind": "KPL",
+          "extension": ".kpl",
+          "max_bytes": 52428800,
+          "package_name": "bacnet-ip",
+          "versions": [
+            "2.1.0"
+          ],
+          "url": "https://portal.ai-ops.com/marketplace/northfield/bacnet-ip"
+        },
+        "plan": {
+          "skip": "",
+          "refused": null,
+          "version": "2.2.0",
+          "branch": "main",
+          "build": null,
+          "build_refused": {
+            "code": "NO_RELEASE_FILE",
+            "detail": "The release carries no file for BACnet/IP, and the workflow does not build a .kpl package. Attach the file to the release.",
+            "retry_after": null
+          }
+        }
+      },
+      {
+        "link": "00000000-0000-4000-8000-000000000003",
+        "grant": "grant-3",
+        "folder": "line_speed",
+        "publishes": true,
+        "publish_mode": "PUBLISH",
+        "trigger": "RELEASE",
+        "addressed": true,
+        "siblings": 2,
+        "keys": [
+          "line-speed",
+          "line_speed"
+        ],
+        "listing": {
+          "title": "Line speed",
+          "slug": "line-speed",
+          "kind": "ONNX",
+          "extension": ".onnx",
+          "max_bytes": 1073741824,
+          "package_name": "",
+          "versions": [],
+          "url": "https://portal.ai-ops.com/marketplace/northfield/line-speed"
+        },
+        "plan": {
+          "skip": "",
+          "refused": null,
+          "version": "2.2.0",
+          "branch": "main",
+          "build": null,
+          "build_refused": {
+            "code": "NO_RELEASE_FILE",
+            "detail": "The release carries no file for Line speed, and the workflow does not build a .onnx model. Attach the file to the release, or commit it in the listing's folder.",
+            "retry_after": null
+          }
+        }
+      },
+      {
+        "link": "00000000-0000-4000-8000-000000000004",
+        "grant": "grant-4",
+        "folder": "field_tools",
+        "publishes": true,
+        "publish_mode": "PUBLISH",
+        "trigger": "RELEASE",
+        "addressed": true,
+        "siblings": 1,
+        "keys": [
+          "field-tools",
+          "field_tools"
+        ],
+        "listing": {
+          "title": "Field tools",
+          "slug": "field-tools",
+          "kind": "KPS",
+          "extension": ".kps",
+          "max_bytes": 2147483648,
+          "package_name": "",
+          "versions": [],
+          "url": "https://portal.ai-ops.com/marketplace/northfield/field-tools"
+        },
+        "plan": {
+          "skip": "",
+          "refused": null,
+          "version": "2.2.0",
+          "branch": "main",
+          "build": {
+            "requested": "1.x",
+            "line": "1.x",
+            "builder": "1.3.4",
+            "python": "3.12",
+            "lock_sha256": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+            "name": "field-tools",
+            "stack_platforms": [
+              "manylinux2014_x86_64"
+            ]
+          },
+          "build_refused": null
+        }
+      },
+      {
+        "link": "00000000-0000-4000-8000-000000000005",
+        "grant": "grant-5",
+        "folder": "pump_model",
+        "publishes": true,
+        "publish_mode": "PUBLISH",
+        "trigger": "RELEASE",
+        "addressed": true,
+        "siblings": 2,
+        "keys": [
+          "pump-model",
+          "pump_model"
+        ],
+        "listing": {
+          "title": "Pump model",
+          "slug": "pump-model",
+          "kind": "ONNX",
+          "extension": ".onnx",
+          "max_bytes": 1073741824,
+          "package_name": "",
+          "versions": [],
+          "url": "https://portal.ai-ops.com/marketplace/northfield/pump-model"
+        },
+        "plan": {
+          "skip": "",
+          "refused": null,
+          "version": "2.2.0",
+          "branch": "main",
+          "build": null,
+          "build_refused": {
+            "code": "NO_RELEASE_FILE",
+            "detail": "The release carries no file for Pump model, and the workflow does not build a .onnx model. Attach the file to the release, or commit it in the listing's folder.",
+            "retry_after": null
+          }
+        }
+      }
+    ]
+  }
+}

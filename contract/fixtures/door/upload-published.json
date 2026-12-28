@@ -1,0 +1,14 @@
+{
+  "request": "GET uploads/{upload}",
+  "status": 200,
+  "answer": {
+    "status": "READY",
+    "outcome": "PUBLISHED",
+    "message": "Published 1.5.0.",
+    "refusal_code": "",
+    "refusal_message": "",
+    "version": "1.5.0",
+    "url": "https://portal.ai-ops.com/marketplace/northfield/energy-library",
+    "retry_after": null
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The workflow's results output",
+  "description": "A JSON list with what the run did for each listing, in the order the portal gave them. It can gain fields, outcomes and codes, and loses none. Its strings come from listings, files and the portal, so escape each one for where it is used.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "listing",
+      "title",
+      "kind",
+      "outcome",
+      "version",
+      "url",
+      "code",
+      "message",
+      "built"
+    ],
+    "properties": {
+      "listing": {
+        "type": "string",
+        "description": "The listing's address within its organization."
+      },
+      "title": {
+        "type": "string",
+        "description": "The listing's title on the marketplace."
+      },
+      "kind": {
+        "type": "string",
+        "description": "KCL, KPL, KPS, ONNX or SYMBOL_PACK."
+      },
+      "outcome": {
+        "type": "string",
+        "enum": ["PUBLISHED", "DRAFTED", "CHECKED", "SKIPPED", "FAILED"],
+        "description": "DRAFTED is a version left for an admin of the listing to publish. CHECKED is a pull request's file with nothing wrong found. SKIPPED is not a failure. FAILED fails the run."
+      },
+      "version": {
+        "type": "string",
+        "description": "The version published, drafted or checked; blank when there is none."
+      },
+      "url": {
+        "type": "string",
+        "description": "The version's page, or the draft's, or the listing's; blank when the run did not learn it."
+      },
+      "code": {
+        "type": "string",
+        "description": "Why it failed: a code of codes.json, or one of the portal's own for a file it read and refused. Blank otherwise."
+      },
+      "message": {
+        "type": "string",
+        "description": "What happened, in a sentence."
+      },
+      "built": {
+        "description": "What the run built the file with; null when it built none.",
+        "type": ["object", "null"],
+        "required": ["line", "builder"],
+        "properties": {
+          "line": {
+            "type": "string",
+            "description": "The Koios line, such as 1.x."
+          },
+          "builder": {
+            "type": "string",
+            "description": "The builder's version."
+          }
+        }
+      }
+    }
+  }
+}

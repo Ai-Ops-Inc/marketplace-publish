@@ -1,0 +1,50 @@
+# Fails when something publishers trust is no longer so. GitHub mails a failed schedule to
+# whoever last changed the cron line.
+name: Watch
+
+on:
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  repository:
+    name: Repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read # the environments
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check v1, the releases and the settings
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/watch.py
+
+  # A version that was fine when it was locked can be found malicious later.
+  locks:
+    name: Locks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/install_tools.py
+      - name: Check the locks against PyPI and OSV
+        run: python scripts/lock.py verify

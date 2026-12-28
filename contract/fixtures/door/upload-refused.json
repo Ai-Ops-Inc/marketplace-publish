@@ -1,0 +1,14 @@
+{
+  "request": "GET uploads/{upload}",
+  "status": 200,
+  "answer": {
+    "status": "REFUSED",
+    "outcome": "REFUSED",
+    "message": "The file is not a .kcl archive.",
+    "refusal_code": "NOT_AN_ARCHIVE",
+    "refusal_message": "The file is not a .kcl archive.",
+    "version": "1.5.0",
+    "url": "https://portal.ai-ops.com/marketplace/northfield/energy-library",
+    "retry_after": null
+  }
+}

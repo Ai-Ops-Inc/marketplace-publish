@@ -1,0 +1,77 @@
+# Moves v1, which every publisher's run takes, to an accepted release. Going back to an
+# earlier release is the same run with that release's version.
+name: Move v1
+run-name: Move v1 to ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The release v1 is to name, such as v1.2.0. An earlier one takes v1 back.
+        type: string
+        required: true
+
+permissions: {}
+
+# With release.yml: one run at a time writes tags. A pull request's run can name this group
+# too. When one holds up taking a release back, cancel it.
+concurrency:
+  group: tags
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # For whoever approves the next job, which asks again.
+      - name: Ask GitHub and each portal in service
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: python3 scripts/check_v1.py "$VERSION"
+
+  move:
+    name: Move v1
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: v1
+    permissions:
+      contents: read
+    steps:
+      # The ruleset for v* tags lets nobody but this key write them. The key stays in the
+      # checkout for the push below, and no code of a pull request or a package runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.TAG_DEPLOY_KEY }} # zizmor: ignore[artipacked]
+      - name: Ask again, now that it is approved
+        id: guard
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: python3 scripts/check_v1.py "$VERSION"
+      # The lease refuses the push if v1 moved since the check. A blank one is for no v1.
+      - name: Move v1
+        env:
+          SHA: ${{ fromJSON(steps.guard.outputs.sha) }}
+          WAS: ${{ fromJSON(steps.guard.outputs.was) }}
+        run: |
+          git push --force-with-lease="refs/tags/v1:$WAS" origin "$SHA:refs/tags/v1"
+          now="$(git ls-remote origin refs/tags/v1 | cut -f1)"
+          if [[ "$now" != "$SHA" ]]; then
+            echo "::error::v1 names ${now:-nothing}, not $SHA."
+            exit 1
+          fi
+          echo "v1 names $SHA."

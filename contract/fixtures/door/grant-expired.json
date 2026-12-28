@@ -1,0 +1,9 @@
+{
+  "request": "POST uploads",
+  "status": 400,
+  "answer": {
+    "code": "GRANT_EXPIRED",
+    "detail": "A grant lasts 15 minutes. Sign in again.",
+    "retry_after": null
+  }
+}

@@ -1,0 +1,2 @@
+# What only the build needs. The library's dependencies do not list it.
+colorama ~= 0.4.6

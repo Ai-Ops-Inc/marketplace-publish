@@ -1,0 +1,12 @@
+{
+  "production": {
+    "url": "https://portal.ai-ops.com",
+    "audience": "portal.ai-ops.com",
+    "in_service": false
+  },
+  "dev": {
+    "url": "https://dev.portal.ai-ops.com",
+    "audience": "dev.portal.ai-ops.com",
+    "in_service": true
+  }
+}

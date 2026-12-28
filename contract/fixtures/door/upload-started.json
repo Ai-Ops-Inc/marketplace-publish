@@ -1,0 +1,11 @@
+{
+  "request": "POST uploads",
+  "status": 201,
+  "answer": {
+    "upload": "00000000-0000-4000-8000-000000000001",
+    "url": "{portal}/api/marketplace/uploads/00000000-0000-4000-8000-000000000001",
+    "headers": {},
+    "send_grant": true,
+    "expires_in": 1800
+  }
+}

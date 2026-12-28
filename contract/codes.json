@@ -1,0 +1,275 @@
+{
+  "UNAVAILABLE": {
+    "meaning": "The marketplace is not open on this portal.",
+    "docs": "the-workflow-cannot-sign-in",
+    "retry": "no",
+    "stops_run": true,
+    "reported": false
+  },
+  "NO_ID_TOKEN": {
+    "meaning": "The run got no token to sign in with. The job that calls the workflow has to grant id-token: write, and GitHub gives no token to a pull request from a fork.",
+    "docs": "the-workflow-cannot-sign-in",
+    "retry": "no",
+    "stops_run": true,
+    "reported": false
+  },
+  "PORTAL_UNREACHABLE": {
+    "meaning": "The portal did not answer for as long as the run could wait.",
+    "docs": "the-workflow-cannot-sign-in",
+    "retry": "no",
+    "stops_run": true,
+    "reported": false
+  },
+  "GITHUB_UNREACHABLE": {
+    "meaning": "GitHub did not answer the run or the portal.",
+    "docs": "the-workflow-cannot-sign-in",
+    "retry": "later",
+    "stops_run": false,
+    "reported": false
+  },
+  "BAD_TOKEN": {
+    "meaning": "The token is not a GitHub Actions token for this portal.",
+    "docs": "the-workflow-cannot-sign-in",
+    "retry": "no",
+    "stops_run": true,
+    "reported": false
+  },
+  "NOT_LINKED": {
+    "meaning": "No listing of the organization is linked to the repository, workflow and event.",
+    "docs": "no-listing-is-linked-to-the-run",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "WORKFLOW_NOT_ACCEPTED": {
+    "meaning": "The portal does not accept the commit of the Ai-OPs workflow the run called.",
+    "docs": "the-workflow-cannot-sign-in",
+    "retry": "no",
+    "stops_run": true,
+    "reported": false
+  },
+  "SELF_HOSTED_RUNNER": {
+    "meaning": "The run used a self-hosted runner, and the Ai-OPs workflow runs on GitHub's.",
+    "docs": "the-workflow-cannot-sign-in",
+    "retry": "no",
+    "stops_run": true,
+    "reported": false
+  },
+  "BAD_REQUEST": {
+    "meaning": "The portal could not read what the workflow sent.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": true
+  },
+  "TOO_LARGE": {
+    "meaning": "The request, with its release notes, is over 256 KB.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": true
+  },
+  "NO_GRANT": {
+    "meaning": "The request carries no grant.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "sign_in",
+    "stops_run": false,
+    "reported": false
+  },
+  "BAD_GRANT": {
+    "meaning": "The grant is not one this portal gave.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "sign_in",
+    "stops_run": false,
+    "reported": false
+  },
+  "GRANT_EXPIRED": {
+    "meaning": "The grant is older than 15 minutes.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "sign_in",
+    "stops_run": false,
+    "reported": false
+  },
+  "NO_UPLOAD": {
+    "meaning": "The run started no upload with that id.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "PULL_REQUEST": {
+    "meaning": "A pull request's grant only reads the listing's versions.",
+    "docs": "pull-requests-are-checked",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "NO_TAG": {
+    "meaning": "The Ai-OPs workflow publishes releases and version tags, and the run has no tag.",
+    "docs": "a-tag-that-is-not-a-version-tag",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "BAD_TAG": {
+    "meaning": "The tag is not v and a version.",
+    "docs": "a-tag-that-is-not-a-version-tag",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "TAG_MISMATCH": {
+    "meaning": "The file's version is not the tag's.",
+    "docs": "a-file-whose-version-is-not-the-tags",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "BAD_VERSION": {
+    "meaning": "The version breaks the numbering.",
+    "docs": "a-tag-that-is-not-a-version-tag",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "VERSION_BEHIND": {
+    "meaning": "A higher number is already on the version's line.",
+    "docs": "a-number-already-used-or-lower-on-its-line",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "NOT_A_PRERELEASE": {
+    "meaning": "GitHub marks the release as a pre-release, and its version is not one.",
+    "docs": "the-pre-release-box-does-not-match",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "MARKED_AS_RELEASE": {
+    "meaning": "The version is a pre-release, and GitHub marks the release as a full one.",
+    "docs": "the-pre-release-box-does-not-match",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "LINKED_BY_GONE": {
+    "meaning": "The person who linked the repository no longer publishes the listing.",
+    "docs": "the-person-who-linked-the-repository-is-gone",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "REFUSED": {
+    "meaning": "The portal refused the upload, and says why.",
+    "docs": "the-file-is-refused",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "STORAGE_FULL": {
+    "meaning": "The file does not fit in what is left of the organization's marketplace storage.",
+    "docs": "the-file-is-refused",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "SCANS_SPENT": {
+    "meaning": "The malware scans the organization's uploads need are used up for now.",
+    "docs": "the-file-is-refused",
+    "retry": "no",
+    "stops_run": true,
+    "reported": false
+  },
+  "QUEUE_FULL": {
+    "meaning": "The portal has too many files to read, and takes this one later.",
+    "docs": "the-file-is-refused",
+    "retry": "later",
+    "stops_run": false,
+    "reported": false
+  },
+  "LINE_NOT_BUILT": {
+    "meaning": "The workflow does not build this kind of file for the link's Koios line.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "BUILDER_NOT_LOCKED": {
+    "meaning": "The workflow does not carry the exact builder the link asks for.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "PLAN_CHANGED": {
+    "meaning": "The link's branch, Koios line or builder changed while the run was building.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "NO_RELEASE_FILE": {
+    "meaning": "There is no single file for the listing in the release or its folder, and the workflow does not build its kind.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "SEVERAL_RELEASE_FILES": {
+    "meaning": "The release carries several files that could be the listing's, so none was published.",
+    "docs": "two-files-for-one-listing",
+    "retry": "no",
+    "stops_run": false,
+    "reported": true
+  },
+  "RELEASE_FILE_UNREADABLE": {
+    "meaning": "GitHub did not give the release's file to the run. Run all jobs again.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": true
+  },
+  "NO_FOLDER": {
+    "meaning": "The repository has no such folder at the release's tag as the one the listing is linked to.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": true
+  },
+  "BUILD_FAILED": {
+    "meaning": "The build failed, so nothing was published. The run on GitHub shows why.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": true
+  },
+  "BUILD_OUTPUT": {
+    "meaning": "The build did not leave exactly one file for the listing, so nothing was published.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": true
+  },
+  "NOT_STORED": {
+    "meaning": "The file could not be sent to the portal's storage. Run the failed jobs again.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": true
+  },
+  "STILL_READING": {
+    "meaning": "The run ended while the portal was reading the file. The listing's Settings show the outcome, and running the job again before then skips the listing.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  },
+  "BAD_REPORT": {
+    "meaning": "The code is not one the workflow reports.",
+    "docs": "when-a-release-does-not-publish",
+    "retry": "no",
+    "stops_run": false,
+    "reported": false
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "request": "POST token",
+  "status": 200,
+  "answer": {
+    "expires_in": 900,
+    "skipped": "",
+    "links": [
+      {
+        "link": "00000000-0000-4000-8000-000000000001",
+        "grant": "grant-1",
+        "folder": "",
+        "publishes": false,
+        "publish_mode": "PUBLISH",
+        "trigger": "RELEASE",
+        "addressed": true,
+        "siblings": 1,
+        "keys": [
+          "energy_library",
+          "energy-library"
+        ],
+        "listing": {
+          "title": "Energy library",
+          "slug": "energy-library",
+          "kind": "KCL",
+          "extension": ".kcl",
+          "max_bytes": 524288000,
+          "package_name": "energy_library",
+          "versions": [
+            "1.4.0"
+          ],
+          "url": "https://portal.ai-ops.com/marketplace/northfield/energy-library"
+        },
+        "plan": {
+          "skip": "",
+          "refused": null,
+          "version": "",
+          "branch": "main",
+          "build": {
+            "requested": "1.x",
+            "line": "1.x",
+            "builder": "1.3.4",
+            "python": "3.12",
+            "lock_sha256": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+            "name": "energy_library",
+            "stack_platforms": [
+              "manylinux2014_x86_64"
+            ]
+          },
+          "build_refused": null
+        }
+      }
+    ]
+  }
+}

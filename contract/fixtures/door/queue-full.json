@@ -1,0 +1,9 @@
+{
+  "request": "POST uploads",
+  "status": 503,
+  "answer": {
+    "code": "QUEUE_FULL",
+    "detail": "The portal has 40 files to read.",
+    "retry_after": 2
+  }
+}

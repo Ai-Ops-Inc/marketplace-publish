@@ -1,0 +1,266 @@
+# Ai-OPs Marketplace: publish listings from a GitHub release.
+#
+# Called from one short file in the publisher's repository (README.md). Only the
+# build job runs the publisher's code, with no write token, no OIDC and no secrets.
+name: Ai-OPs Marketplace
+
+on:
+  workflow_call:
+    inputs:
+      organization:
+        description: The organization's address on the Ai-OPs Marketplace, as in its listings' addresses.
+        type: string
+        required: true
+      portal:
+        description: production, or dev for Ai-OPs's internal testers.
+        type: string
+        default: production
+    outputs:
+      results:
+        description: A JSON list with what the run did for each listing.
+        # Find gives them when nothing is left for the publish job.
+        value: ${{ jobs.publish.outputs.results || jobs.find.outputs.results || '[]' }}
+
+# Each job declares its permissions, which can only lower what the caller grants.
+# A caller that grants more still gives find and publish no more than these.
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  find:
+    name: Find
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # signs in to the portal; build never gets it
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+      builds: ${{ steps.plan.outputs.builds }}
+      call: ${{ steps.plan.outputs.call }}
+      attempt: ${{ steps.plan.outputs.attempt }}
+      publish: ${{ steps.plan.outputs.publish }}
+      results: ${{ steps.plan.outputs.results }}
+    steps:
+      # A blank value would check out the caller's repository or default branch.
+      - name: Check the called commit
+        env:
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+        run: |
+          if [[ ! "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ || "${WORKFLOW_REPOSITORY,,}" != "ai-ops-inc/marketplace-publish" ]]; then
+            echo "::error::GitHub did not name the Ai-OPs workflow's repository and commit. Run the job again."
+            exit 1
+          fi
+      - name: Check out the Ai-OPs workflow at the called commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .marketplace-publish
+          persist-credentials: false
+      - name: Check out the repository to read, not run
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+      - name: Sign in and plan each listing
+        id: plan
+        working-directory: .marketplace-publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MARKETPLACE_ORGANIZATION: ${{ inputs.organization }}
+          MARKETPLACE_PORTAL: ${{ inputs.portal }}
+          MARKETPLACE_WORKFLOW_SHA: ${{ job.workflow_sha }}
+          # Every wait together, so the job ends inside its 10-minute timeout.
+          MARKETPLACE_BUDGET_SECONDS: "420"
+        run: python3 -I scripts/marketplace.py find --source "$GITHUB_WORKSPACE/source"
+
+  build:
+    name: Build ${{ matrix.title }}
+    needs: find
+    if: needs.find.outputs.builds != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.find.outputs.builds) }}
+    env:
+      KIND: ${{ matrix.kind }}
+      LINE: ${{ matrix.line }}
+      BUILDER: ${{ matrix.builder }}
+      EXTENSION: ${{ matrix.extension }}
+      LISTING_ID: ${{ matrix.id }}
+      # Under the repository's name, which is the package name the builder gives a
+      # library kept at the root, so the library's relative imports work.
+      SOURCE: src/${{ github.event.repository.name }}
+      FOLDER: ${{ matrix.folder }}
+    steps:
+      - name: Check the called commit
+        env:
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+        run: |
+          if [[ ! "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ || "${WORKFLOW_REPOSITORY,,}" != "ai-ops-inc/marketplace-publish" ]]; then
+            echo "::error::GitHub did not name the Ai-OPs workflow's repository and commit. Run the job again."
+            exit 1
+          fi
+      - name: Check out the Ai-OPs workflow at the called commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .marketplace-publish
+          persist-credentials: false
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: src/${{ github.event.repository.name }}
+          persist-credentials: false
+      - name: Set up Python ${{ matrix.python }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the locked builder
+        run: |
+          python -m venv "$RUNNER_TEMP/env"
+          "$RUNNER_TEMP/env/bin/python" -m pip install --require-hashes --no-deps --only-binary=:all: \
+            -r ".marketplace-publish/locks/koios-$LINE/$BUILDER/builder.txt"
+          echo "$RUNNER_TEMP/env/bin" >> "$GITHUB_PATH"
+      # Reads the repository's files and runs none. Refuses options, includes, direct
+      # references, URLs and paths.
+      - name: Work out what the build needs
+        run: >
+          python -I .marketplace-publish/scripts/build_inputs.py read
+          --kind "$KIND" --source "$SOURCE" --folder "$FOLDER"
+          --line "$LINE" --builder "$BUILDER" --out "$RUNNER_TEMP/inputs"
+      # pip chooses first and installs nothing. Then only what it chose is installed,
+      # each wheel by its hash and with nothing more resolved.
+      - name: Install the library's dependencies
+        if: matrix.kind == 'kcl'
+        run: |
+          inputs="$RUNNER_TEMP/inputs"
+          if ! python -m pip install --dry-run --quiet --only-binary=:all: --report "$inputs/report.json" \
+              -c "$inputs/constraints.txt" -r "$inputs/requirements.txt"; then
+            echo "::error::pip could not choose the library's dependencies. A constraint it names is a version Koios $LINE carries. A package it finds no version of may have no wheel, and the workflow installs only wheels."
+            exit 1
+          fi
+          python -I .marketplace-publish/scripts/build_inputs.py pin \
+            --folder "$FOLDER" --line "$LINE" --builder "$BUILDER" --out "$inputs"
+          python -m pip install --require-hashes --no-deps --only-binary=:all: -r "$inputs/install.txt"
+      - name: Export the component library
+        if: matrix.kind == 'kcl'
+        run: |
+          if ! koios-component-builder export "$SOURCE/$FOLDER" -o "$RUNNER_TEMP/out/$LISTING_ID" --yes; then
+            echo "::error::The builder could not export the library. If it names a module it cannot find, add the module's package to dependencies in the library's __init__.py, or to build-requirements.txt beside it."
+            exit 1
+          fi
+      - name: Export the stack
+        if: matrix.kind == 'kps'
+        env:
+          STACK_NAME: ${{ matrix.name }}
+          STACK_PLATFORMS: ${{ matrix.stack_platforms }} # space-separated, from the plan
+        run: |
+          platforms=()
+          for tag in $STACK_PLATFORMS; do platforms+=(--platform "$tag"); done
+          if ! koios-component-builder export-stack -r "$RUNNER_TEMP/inputs/requirements.txt" \
+              --name="$STACK_NAME" -o "$RUNNER_TEMP/out/$LISTING_ID" "${platforms[@]}"; then
+            echo "::error::The stack's packages could not be collected. Each needs a wheel for the Python of Koios $LINE that is pure Python or is tagged for each of: $STACK_PLATFORMS."
+            exit 1
+          fi
+      - name: Check the built file
+        run: |
+          shopt -s nullglob
+          files=("$RUNNER_TEMP/out/$LISTING_ID"/*)
+          if (( ${#files[@]} != 1 )) || [[ "${files[0]}" != *"$EXTENSION" || ! -f "${files[0]}" || -L "${files[0]}" ]]; then
+            echo "::error::The build left ${#files[@]} files in its output, not one $EXTENSION file."
+            exit 1
+          fi
+      - name: Pass the file to the publish job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: marketplace-${{ matrix.id }}
+          # The folder of the listing's id goes with the file: a run's only artifact is
+          # unpacked without a folder of its name, and would not say whose it is.
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    name: Publish
+    needs: [find, build]
+    # Runs when nothing was built, and when some builds failed, to publish the rest and
+    # tell the portal of those. Skipped when every listing is.
+    if: ${{ !cancelled() && needs.find.result == 'success' && needs.find.outputs.publish == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write # signs in to the portal; build never gets it
+    outputs:
+      results: ${{ steps.publish.outputs.results }}
+    steps:
+      # Before any checkout, so nothing a build produced lands beside the scripts.
+      # Each of several artifacts gets a folder of its name, and a lone one none. Either
+      # way its file is in a folder named by the listing's id, and the script refuses a
+      # folder the plan does not name.
+      - name: Get the built files
+        if: needs.find.outputs.builds != '[]'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          # What starts each id of Find's plan: this call of the workflow, and the attempt
+          # Find ran in. The run also lists what its other calls and attempts left.
+          pattern: marketplace-${{ fromJSON(needs.find.outputs.call) }}-${{ needs.find.outputs.attempt }}-*
+          path: ${{ runner.temp }}/built
+      - name: Check the called commit
+        env:
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+        run: |
+          if [[ ! "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ || "${WORKFLOW_REPOSITORY,,}" != "ai-ops-inc/marketplace-publish" ]]; then
+            echo "::error::GitHub did not name the Ai-OPs workflow's repository and commit. Run the job again."
+            exit 1
+          fi
+      - name: Check out the Ai-OPs workflow at the called commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .marketplace-publish
+          persist-credentials: false
+      - name: Check out the repository to read, not run
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+      - name: Check the scripts are the called commit's
+        working-directory: .marketplace-publish
+        env:
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+        run: |
+          if [[ "$(git rev-parse HEAD)" != "$WORKFLOW_SHA" || -n "$(git status --porcelain)" ]]; then
+            echo "::error::The workflow's scripts changed after checkout."
+            exit 1
+          fi
+      - name: Publish, or check a pull request
+        id: publish
+        working-directory: .marketplace-publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MARKETPLACE_ORGANIZATION: ${{ inputs.organization }}
+          MARKETPLACE_PORTAL: ${{ inputs.portal }}
+          MARKETPLACE_WORKFLOW_SHA: ${{ job.workflow_sha }}
+          MARKETPLACE_PLAN: ${{ needs.find.outputs.plan }}
+          MARKETPLACE_BUILD_RESULT: ${{ needs.build.result }}
+          # Every upload and read together, so the job ends inside its 60-minute timeout.
+          MARKETPLACE_BUDGET_SECONDS: "3000"
+        run: >
+          python3 -I scripts/marketplace.py publish
+          --source "$GITHUB_WORKSPACE/source" --built "$RUNNER_TEMP/built"

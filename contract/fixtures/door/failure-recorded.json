@@ -1,0 +1,7 @@
+{
+  "request": "POST failures",
+  "status": 200,
+  "answer": {
+    "message": "The person, who linked the repository, is no longer an admin of Energy library. An admin replaces the link on the listing's Settings."
+  }
+}

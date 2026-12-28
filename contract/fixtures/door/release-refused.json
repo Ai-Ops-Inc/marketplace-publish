@@ -1,0 +1,48 @@
+{
+  "request": "POST token",
+  "status": 200,
+  "answer": {
+    "expires_in": 900,
+    "skipped": "",
+    "links": [
+      {
+        "link": "00000000-0000-4000-8000-000000000001",
+        "grant": "grant-1",
+        "folder": "",
+        "publishes": true,
+        "publish_mode": "PUBLISH",
+        "trigger": "RELEASE",
+        "addressed": true,
+        "siblings": 1,
+        "keys": [
+          "energy_library",
+          "energy-library"
+        ],
+        "listing": {
+          "title": "Energy library",
+          "slug": "energy-library",
+          "kind": "KCL",
+          "extension": ".kcl",
+          "max_bytes": 524288000,
+          "package_name": "energy_library",
+          "versions": [
+            "1.4.0"
+          ],
+          "url": "https://portal.ai-ops.com/marketplace/northfield/energy-library"
+        },
+        "plan": {
+          "skip": "",
+          "refused": {
+            "code": "LINKED_BY_GONE",
+            "detail": "The person, who linked the repository, is no longer an admin of Energy library. An admin replaces the link on the listing's Settings.",
+            "retry_after": null
+          },
+          "version": "",
+          "branch": "main",
+          "build": null,
+          "build_refused": null
+        }
+      }
+    ]
+  }
+}

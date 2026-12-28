@@ -1,0 +1,388 @@
+{
+  "imports": {
+    "Crypto": [
+      "pycryptodome"
+    ],
+    "OpenSSL": [
+      "pyopenssl"
+    ],
+    "_cffi_backend": [
+      "cffi"
+    ],
+    "_pytest": [
+      "pytest"
+    ],
+    "_yaml": [
+      "pyyaml"
+    ],
+    "ai_edge_litert": [
+      "ai-edge-litert"
+    ],
+    "aiocsv": [
+      "aiocsv"
+    ],
+    "aiofiles": [
+      "aiofiles"
+    ],
+    "aiohappyeyeballs": [
+      "aiohappyeyeballs"
+    ],
+    "aiohttp": [
+      "aiohttp"
+    ],
+    "aiosignal": [
+      "aiosignal"
+    ],
+    "aiosqlite": [
+      "aiosqlite"
+    ],
+    "amqp": [
+      "amqp"
+    ],
+    "annotated_types": [
+      "annotated-types"
+    ],
+    "anyio": [
+      "anyio"
+    ],
+    "asgiref": [
+      "asgiref"
+    ],
+    "asyncua": [
+      "asyncua"
+    ],
+    "attr": [
+      "attrs"
+    ],
+    "attrs": [
+      "attrs"
+    ],
+    "backports": [
+      "backports-strenum"
+    ],
+    "billiard": [
+      "billiard"
+    ],
+    "certifi": [
+      "certifi"
+    ],
+    "cffi": [
+      "cffi"
+    ],
+    "channels": [
+      "channels"
+    ],
+    "channels_redis": [
+      "channels-redis"
+    ],
+    "charset_normalizer": [
+      "charset-normalizer"
+    ],
+    "click_didyoumean": [
+      "click-didyoumean"
+    ],
+    "click_plugins": [
+      "click-plugins"
+    ],
+    "click_repl": [
+      "click-repl"
+    ],
+    "corsheaders": [
+      "django-cors-headers"
+    ],
+    "cross_web": [
+      "cross-web"
+    ],
+    "cryptography": [
+      "cryptography"
+    ],
+    "dateutil": [
+      "python-dateutil"
+    ],
+    "diff_match_patch": [
+      "diff-match-patch"
+    ],
+    "django_choices_field": [
+      "django-choices-field"
+    ],
+    "django_filters": [
+      "django-filter"
+    ],
+    "dotenv": [
+      "python-dotenv"
+    ],
+    "fakeredis": [
+      "fakeredis"
+    ],
+    "flatbuffers": [
+      "flatbuffers"
+    ],
+    "frozenlist": [
+      "frozenlist"
+    ],
+    "google": [
+      "googleapis-common-protos",
+      "protobuf"
+    ],
+    "graphql": [
+      "graphql-core"
+    ],
+    "greenlet": [
+      "greenlet"
+    ],
+    "grpc": [
+      "grpcio"
+    ],
+    "h11": [
+      "h11"
+    ],
+    "httpcore": [
+      "httpcore"
+    ],
+    "httptools": [
+      "httptools"
+    ],
+    "httpx": [
+      "httpx"
+    ],
+    "humanize": [
+      "humanize"
+    ],
+    "idna": [
+      "idna"
+    ],
+    "import_export": [
+      "django-import-export"
+    ],
+    "importlib_metadata": [
+      "importlib-metadata"
+    ],
+    "influxdb_client": [
+      "influxdb-client"
+    ],
+    "iniconfig": [
+      "iniconfig"
+    ],
+    "isodate": [
+      "isodate"
+    ],
+    "jwt": [
+      "pyjwt"
+    ],
+    "koios_model_utils": [
+      "koios-model-utils"
+    ],
+    "kombu": [
+      "kombu"
+    ],
+    "licensespring": [
+      "licensespring"
+    ],
+    "licensespring_hardware_id_generator": [
+      "licensespring-hardware-id-generator"
+    ],
+    "lxml": [
+      "lxml"
+    ],
+    "mac_vendor_lookup": [
+      "mac-vendor-lookup"
+    ],
+    "markdown_it": [
+      "markdown-it-py"
+    ],
+    "mdurl": [
+      "mdurl"
+    ],
+    "ml_dtypes": [
+      "ml-dtypes"
+    ],
+    "msgpack": [
+      "msgpack"
+    ],
+    "multidict": [
+      "multidict"
+    ],
+    "multipart": [
+      "python-multipart"
+    ],
+    "netifaces": [
+      "netifaces"
+    ],
+    "numpy": [
+      "numpy"
+    ],
+    "onnx": [
+      "onnx"
+    ],
+    "onnxruntime": [
+      "onnxruntime"
+    ],
+    "opentelemetry": [
+      "opentelemetry-api",
+      "opentelemetry-exporter-otlp-proto-common",
+      "opentelemetry-exporter-otlp-proto-grpc",
+      "opentelemetry-proto",
+      "opentelemetry-sdk",
+      "opentelemetry-semantic-conventions"
+    ],
+    "pandas": [
+      "pandas"
+    ],
+    "platformdirs": [
+      "platformdirs"
+    ],
+    "pluggy": [
+      "pluggy"
+    ],
+    "prompt_toolkit": [
+      "prompt-toolkit"
+    ],
+    "propcache": [
+      "propcache"
+    ],
+    "psutil": [
+      "psutil"
+    ],
+    "psycopg": [
+      "psycopg"
+    ],
+    "psycopg_pool": [
+      "psycopg-pool"
+    ],
+    "py": [
+      "pytest"
+    ],
+    "pyarrow": [
+      "pyarrow"
+    ],
+    "pycomm3": [
+      "pycomm3"
+    ],
+    "pycparser": [
+      "pycparser"
+    ],
+    "pydantic_core": [
+      "pydantic-core"
+    ],
+    "pygments": [
+      "pygments"
+    ],
+    "pymodbus": [
+      "pymodbus"
+    ],
+    "pyodbc": [
+      "pyodbc"
+    ],
+    "pytest": [
+      "pytest"
+    ],
+    "pytest_asyncio": [
+      "pytest-asyncio"
+    ],
+    "python_multipart": [
+      "python-multipart"
+    ],
+    "pytz": [
+      "pytz"
+    ],
+    "reactivex": [
+      "reactivex"
+    ],
+    "redis": [
+      "redis"
+    ],
+    "requests": [
+      "requests"
+    ],
+    "requests_file": [
+      "requests-file"
+    ],
+    "requests_toolbelt": [
+      "requests-toolbelt"
+    ],
+    "rest_framework": [
+      "djangorestframework"
+    ],
+    "rest_framework_simplejwt": [
+      "djangorestframework-simplejwt"
+    ],
+    "rich": [
+      "rich"
+    ],
+    "scapy": [
+      "scapy"
+    ],
+    "scipy": [
+      "scipy"
+    ],
+    "simpleeval": [
+      "simpleeval"
+    ],
+    "six": [
+      "six"
+    ],
+    "sortedcontainers": [
+      "sortedcontainers"
+    ],
+    "sqlalchemy": [
+      "sqlalchemy"
+    ],
+    "sqlparse": [
+      "sqlparse"
+    ],
+    "tablib": [
+      "tablib"
+    ],
+    "tqdm": [
+      "tqdm"
+    ],
+    "typing_extensions": [
+      "typing-extensions"
+    ],
+    "typing_inspection": [
+      "typing-inspection"
+    ],
+    "tzdata": [
+      "tzdata"
+    ],
+    "tzlocal": [
+      "tzlocal"
+    ],
+    "urllib3": [
+      "urllib3"
+    ],
+    "uvloop": [
+      "uvloop"
+    ],
+    "vine": [
+      "vine"
+    ],
+    "watchfiles": [
+      "watchfiles"
+    ],
+    "wcwidth": [
+      "wcwidth"
+    ],
+    "websockets": [
+      "websockets"
+    ],
+    "winregistry": [
+      "winregistry"
+    ],
+    "yaml": [
+      "pyyaml"
+    ],
+    "yarl": [
+      "yarl"
+    ],
+    "zeep": [
+      "zeep"
+    ],
+    "zipp": [
+      "zipp"
+    ]
+  },
+  "no_wheel": {
+    "netifaces": "0.11.0"
+  }
+}

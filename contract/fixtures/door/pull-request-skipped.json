@@ -1,0 +1,9 @@
+{
+  "request": "POST token",
+  "status": 200,
+  "answer": {
+    "expires_in": 900,
+    "skipped": "No listing is linked to next, so a pull request to it is not checked.",
+    "links": []
+  }
+}

@@ -1,0 +1,922 @@
+{
+  "base": "/api/marketplace/github/",
+  "grant_header": "X-Marketplace-Grant",
+  "endpoints": {
+    "POST token": {
+      "request": "SignIn",
+      "answers": {
+        "200": "SignedIn"
+      }
+    },
+    "POST uploads": {
+      "request": "StartUpload",
+      "answers": {
+        "201": "UploadStarted",
+        "200": "UploadSkipped"
+      }
+    },
+    "POST uploads/{upload}/finish": {
+      "request": null,
+      "answers": {
+        "200": "UploadState"
+      }
+    },
+    "GET uploads/{upload}": {
+      "request": null,
+      "answers": {
+        "200": "UploadState"
+      }
+    },
+    "POST failures": {
+      "request": "FailureReport",
+      "answers": {
+        "200": "FailureRecorded"
+      }
+    },
+    "GET workflow-releases": {
+      "request": null,
+      "answers": {
+        "200": "AcceptedReleases"
+      }
+    }
+  },
+  "requests": {
+    "Built": {
+      "properties": {
+        "line": {
+          "title": "Line",
+          "type": "string"
+        },
+        "builder": {
+          "title": "Builder",
+          "type": "string"
+        }
+      },
+      "required": [
+        "line",
+        "builder"
+      ],
+      "title": "Built",
+      "type": "object"
+    },
+    "FailureReport": {
+      "description": "Why the run uploaded nothing for a listing. Only a grant that publishes reports; a pull request's failures show on its own checks.",
+      "properties": {
+        "code": {
+          "description": "The plan's refused or build_refused code, or one codes.json marks as reported.",
+          "title": "Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "title": "FailureReport",
+      "type": "object"
+    },
+    "LicenseFile": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "text": {
+          "description": "The portal keeps the first 65,536 characters, so send no more.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "text"
+      ],
+      "title": "LicenseFile",
+      "type": "object"
+    },
+    "SignIn": {
+      "properties": {
+        "token": {
+          "description": "The job's GitHub Actions OIDC token, for this portal's audience.",
+          "title": "Token",
+          "type": "string"
+        },
+        "organization": {
+          "description": "The organization's address, as in its listings' addresses.",
+          "title": "Organization",
+          "type": "string"
+        }
+      },
+      "required": [
+        "token",
+        "organization"
+      ],
+      "title": "SignIn",
+      "type": "object"
+    },
+    "StartUpload": {
+      "description": "At most 256 KB as sent, or TOO_LARGE.",
+      "properties": {
+        "filename": {
+          "title": "Filename",
+          "type": "string"
+        },
+        "size_bytes": {
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "version": {
+          "default": "",
+          "description": "The version the file carries, or blank. The tag's when there is a tag, and refused when they differ.",
+          "title": "Version",
+          "type": "string"
+        },
+        "release_notes": {
+          "default": "",
+          "description": "At most 204,800 characters, and fewer when the request would pass its limit.",
+          "title": "Release Notes",
+          "type": "string"
+        },
+        "prerelease": {
+          "default": false,
+          "description": "Whether GitHub marks the release as a pre-release.",
+          "title": "Prerelease",
+          "type": "boolean"
+        },
+        "languages": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "GitHub's bytes per language, when the listing is the whole repository.",
+          "title": "Languages",
+          "type": "object"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "$ref": "#/requests/LicenseFile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The LICENSE of the listing's folder, or else of the repository's root."
+        },
+        "built": {
+          "anyOf": [
+            {
+              "$ref": "#/requests/Built"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The line and builder that built the file, from the plan it was built from and never a later sign-in's; null when the run did not build it."
+        },
+        "branch": {
+          "default": "",
+          "description": "The branch of the plan the run built from, whether or not the commit is on it.",
+          "title": "Branch",
+          "type": "string"
+        },
+        "on_branch": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether the run's commit is on that branch; null when GitHub did not say.",
+          "title": "On Branch"
+        }
+      },
+      "required": [
+        "filename",
+        "size_bytes"
+      ],
+      "title": "StartUpload",
+      "type": "object"
+    }
+  },
+  "answers": {
+    "AcceptedRelease": {
+      "description": "A release of the Ai-OPs workflow whose runs the portal signs in.",
+      "properties": {
+        "tag": {
+          "title": "Tag",
+          "type": "string"
+        },
+        "sha": {
+          "description": "The commit, in full. The portal goes by the commit and not the tag.",
+          "title": "Sha",
+          "type": "string"
+        },
+        "accepted_at": {
+          "format": "date-time",
+          "title": "Accepted At",
+          "type": "string"
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When a pre-release's runs stop signing in; null for a full release.",
+          "title": "Expires At"
+        }
+      },
+      "required": [
+        "tag",
+        "sha",
+        "accepted_at",
+        "expires_at"
+      ],
+      "title": "AcceptedRelease",
+      "type": "object"
+    },
+    "AcceptedReleases": {
+      "description": "The releases whose runs sign in now, which anyone may read. An answer may be a minute old.",
+      "properties": {
+        "releases": {
+          "description": "Newest first, and the newest 100 at most.",
+          "items": {
+            "$ref": "#/answers/AcceptedRelease"
+          },
+          "title": "Releases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "releases"
+      ],
+      "title": "AcceptedReleases",
+      "type": "object"
+    },
+    "Build": {
+      "description": "What builds the listing's file: a line and builder locked at the workflow's commit.",
+      "properties": {
+        "requested": {
+          "description": "What the link asks for: a Koios line, latest, or an exact builder.",
+          "title": "Requested",
+          "type": "string"
+        },
+        "line": {
+          "description": "The line it resolved to, such as 1.x: the folder koios-1.x under locks/.",
+          "title": "Line",
+          "type": "string"
+        },
+        "builder": {
+          "description": "The builder's version, a folder under the line's.",
+          "title": "Builder",
+          "type": "string"
+        },
+        "python": {
+          "description": "The Python the line's Koios runs, as MAJOR.MINOR.",
+          "title": "Python",
+          "type": "string"
+        },
+        "lock_sha256": {
+          "description": "The SHA-256 of the lock's builder.txt, whose first lines hold those of its other files.",
+          "title": "Lock Sha256",
+          "type": "string"
+        },
+        "name": {
+          "description": "What a stack is named; every other kind names itself.",
+          "title": "Name",
+          "type": "string"
+        },
+        "stack_platforms": {
+          "description": "The wheel platforms a stack is built for.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Stack Platforms",
+          "type": "array"
+        }
+      },
+      "required": [
+        "requested",
+        "line",
+        "builder",
+        "python",
+        "lock_sha256",
+        "name",
+        "stack_platforms"
+      ],
+      "title": "Build",
+      "type": "object"
+    },
+    "FailureRecorded": {
+      "properties": {
+        "message": {
+          "description": "What the listing's Settings now say about the run.",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "title": "FailureRecorded",
+      "type": "object"
+    },
+    "Linked": {
+      "description": "A listing the run is linked to, and a grant to it.",
+      "properties": {
+        "link": {
+          "title": "Link",
+          "type": "string"
+        },
+        "grant": {
+          "description": "A secret. It goes in the X-Marketplace-Grant header, and never in a log or an output.",
+          "title": "Grant",
+          "type": "string"
+        },
+        "folder": {
+          "description": "Where the listing's source is, from the repository's root; blank for the root.",
+          "title": "Folder",
+          "type": "string"
+        },
+        "publishes": {
+          "description": "False on a pull request, whose grant only reads.",
+          "title": "Publishes",
+          "type": "boolean"
+        },
+        "publish_mode": {
+          "title": "Publish Mode",
+          "type": "string"
+        },
+        "trigger": {
+          "title": "Trigger",
+          "type": "string"
+        },
+        "addressed": {
+          "description": "False when the run's tag names another listing. The plan skips it too.",
+          "title": "Addressed",
+          "type": "boolean"
+        },
+        "siblings": {
+          "description": "How many of the organization's listings of the kind this repository's releases publish, this one included.",
+          "title": "Siblings",
+          "type": "integer"
+        },
+        "keys": {
+          "description": "The names a release's file gives the listing by.\n\nOf the files with the listing's extension, in any letter case, the listing's\nis the one named <key>, <key>-<version> or <key>-v<version>. Two are\nSEVERAL_RELEASE_FILES. With none named so and siblings of 1, it is the only\nfile of the kind, and several are SEVERAL_RELEASE_FILES. With none named so\nand more siblings, the release carries none for the listing.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Keys",
+          "type": "array"
+        },
+        "listing": {
+          "$ref": "#/answers/ListingFacts"
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/answers/Plan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null for a run of any other workflow."
+        }
+      },
+      "required": [
+        "link",
+        "grant",
+        "folder",
+        "publishes",
+        "publish_mode",
+        "trigger",
+        "addressed",
+        "siblings",
+        "keys",
+        "listing",
+        "plan"
+      ],
+      "title": "Linked",
+      "type": "object"
+    },
+    "ListingFacts": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "slug": {
+          "description": "The listing's address within its organization. Links that share one publish one listing (Plan.branch).",
+          "title": "Slug",
+          "type": "string"
+        },
+        "kind": {
+          "description": "KCL, KPL, KPS, ONNX or SYMBOL_PACK.",
+          "title": "Kind",
+          "type": "string"
+        },
+        "extension": {
+          "description": "The file extension the kind takes, with its dot.",
+          "title": "Extension",
+          "type": "string"
+        },
+        "max_bytes": {
+          "description": "The largest file of the kind the portal takes.",
+          "title": "Max Bytes",
+          "type": "integer"
+        },
+        "package_name": {
+          "description": "The package its files carry; blank until its first version.",
+          "title": "Package Name",
+          "type": "string"
+        },
+        "versions": {
+          "description": "Every number it has used, drafts and removed versions included.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Versions",
+          "type": "array"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "slug",
+        "kind",
+        "extension",
+        "max_bytes",
+        "package_name",
+        "versions",
+        "url"
+      ],
+      "title": "ListingFacts",
+      "type": "object"
+    },
+    "Plan": {
+      "description": "What a run of the Ai-OPs workflow does for one listing.\n\nA blank skip and no refused means publish. The file is the release's when it\ncarries one (Linked.keys), else, for an ONNX or a SYMBOL_PACK, the only file\nof the kind in the listing's folder, else what build makes. With none of\nthese, a release fails the listing with build_refused, and a pull request\nhas nothing to check, which is not a failure.",
+      "properties": {
+        "skip": {
+          "default": "",
+          "description": "Why the run leaves the listing alone, for its log. Not a failure; blank when it does not.",
+          "title": "Skip",
+          "type": "string"
+        },
+        "refused": {
+          "anyOf": [
+            {
+              "$ref": "#/answers/Refusal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why the listing cannot be published or checked. Build nothing, fail the listing, and report the code when the grant publishes."
+        },
+        "version": {
+          "default": "",
+          "description": "The version the tag gives. Blank on a pull request, where the file's own is checked.",
+          "title": "Version",
+          "type": "string"
+        },
+        "branch": {
+          "description": "The branch a release's commit belongs on. A version from anywhere else stays a draft.\n\nWhen several links share a listing's slug, the run builds, publishes and\nreports through one of them alone. Leave out those whose plan is skipped or\nrefused while another's is not. Of the rest take those whose branch holds\nthe commit, then the one with the fewest commits after it, then the first.",
+          "title": "Branch",
+          "type": "string"
+        },
+        "build": {
+          "anyOf": [
+            {
+              "$ref": "#/answers/Build"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Null when the workflow cannot build the listing, and build_refused says why."
+        },
+        "build_refused": {
+          "anyOf": [
+            {
+              "$ref": "#/answers/Refusal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why there is no build. It matters only when there is no other file."
+        }
+      },
+      "required": [
+        "skip",
+        "refused",
+        "version",
+        "branch",
+        "build",
+        "build_refused"
+      ],
+      "title": "Plan",
+      "type": "object"
+    },
+    "Refusal": {
+      "description": "The answer to any request that did not do what it asked, with a status of 400 or more.",
+      "properties": {
+        "code": {
+          "description": "One of codes.json's. One an older workflow does not know stops the listing, unless retry_after is set.",
+          "title": "Code",
+          "type": "string"
+        },
+        "detail": {
+          "description": "What happened, in a sentence for the run's log.",
+          "title": "Detail",
+          "type": "string"
+        },
+        "retry_after": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Seconds to wait before the same request; null when it would be refused again.",
+          "title": "Retry After"
+        }
+      },
+      "required": [
+        "code",
+        "detail",
+        "retry_after"
+      ],
+      "title": "Refusal",
+      "type": "object"
+    },
+    "SignedIn": {
+      "properties": {
+        "expires_in": {
+          "description": "Seconds the grants last.",
+          "title": "Expires In",
+          "type": "integer"
+        },
+        "skipped": {
+          "default": "",
+          "description": "Why there is nothing for the run to do, when there are no links.",
+          "title": "Skipped",
+          "type": "string"
+        },
+        "links": {
+          "items": {
+            "$ref": "#/answers/Linked"
+          },
+          "title": "Links",
+          "type": "array"
+        }
+      },
+      "required": [
+        "expires_in",
+        "skipped",
+        "links"
+      ],
+      "title": "SignedIn",
+      "type": "object"
+    },
+    "UploadSkipped": {
+      "properties": {
+        "skipped": {
+          "description": "Why there is nothing to upload. Not a failure.",
+          "title": "Skipped",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skipped"
+      ],
+      "title": "UploadSkipped",
+      "type": "object"
+    },
+    "UploadStarted": {
+      "description": "Where to PUT the file. Any 2xx means it is stored, and the PUT may be repeated until then.",
+      "properties": {
+        "upload": {
+          "title": "Upload",
+          "type": "string"
+        },
+        "url": {
+          "description": "A secret while the upload is open: whoever holds it can write the file.",
+          "title": "Url",
+          "type": "string"
+        },
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Headers the PUT must carry.",
+          "title": "Headers",
+          "type": "object"
+        },
+        "send_grant": {
+          "description": "Whether the PUT carries the grant's header too.",
+          "title": "Send Grant",
+          "type": "boolean"
+        },
+        "expires_in": {
+          "description": "Seconds until the upload closes: the file is stored and finish called by then.",
+          "title": "Expires In",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "upload",
+        "url",
+        "headers",
+        "send_grant",
+        "expires_in"
+      ],
+      "title": "UploadStarted",
+      "type": "object"
+    },
+    "UploadState": {
+      "properties": {
+        "status": {
+          "description": "WAITING, READING, READY or REFUSED.",
+          "title": "Status",
+          "type": "string"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "PUBLISHED, DRAFTED or REFUSED once the file is read and settled; null until then.",
+          "title": "Outcome"
+        },
+        "message": {
+          "description": "What the listing's Settings say about the run, such as why the version stays a draft; blank until there is an outcome.",
+          "title": "Message",
+          "type": "string"
+        },
+        "refusal_code": {
+          "description": "The reader's own code, which codes.json does not list; blank unless refused.",
+          "title": "Refusal Code",
+          "type": "string"
+        },
+        "refusal_message": {
+          "title": "Refusal Message",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "url": {
+          "description": "The version's page, or the draft's.",
+          "title": "Url",
+          "type": "string"
+        },
+        "retry_after": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Seconds to wait before asking again; null once there is an outcome.",
+          "title": "Retry After"
+        }
+      },
+      "required": [
+        "status",
+        "outcome",
+        "message",
+        "refusal_code",
+        "refusal_message",
+        "version",
+        "url",
+        "retry_after"
+      ],
+      "title": "UploadState",
+      "type": "object"
+    }
+  },
+  "codes": {
+    "UNAVAILABLE": {
+      "retry": "no",
+      "stops_run": true,
+      "reported": false
+    },
+    "NO_ID_TOKEN": {
+      "retry": "no",
+      "stops_run": true,
+      "reported": false
+    },
+    "PORTAL_UNREACHABLE": {
+      "retry": "no",
+      "stops_run": true,
+      "reported": false
+    },
+    "GITHUB_UNREACHABLE": {
+      "retry": "later",
+      "stops_run": false,
+      "reported": false
+    },
+    "BAD_TOKEN": {
+      "retry": "no",
+      "stops_run": true,
+      "reported": false
+    },
+    "NOT_LINKED": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "WORKFLOW_NOT_ACCEPTED": {
+      "retry": "no",
+      "stops_run": true,
+      "reported": false
+    },
+    "SELF_HOSTED_RUNNER": {
+      "retry": "no",
+      "stops_run": true,
+      "reported": false
+    },
+    "BAD_REQUEST": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": true
+    },
+    "TOO_LARGE": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": true
+    },
+    "NO_GRANT": {
+      "retry": "sign_in",
+      "stops_run": false,
+      "reported": false
+    },
+    "BAD_GRANT": {
+      "retry": "sign_in",
+      "stops_run": false,
+      "reported": false
+    },
+    "GRANT_EXPIRED": {
+      "retry": "sign_in",
+      "stops_run": false,
+      "reported": false
+    },
+    "NO_UPLOAD": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "PULL_REQUEST": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "NO_TAG": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "BAD_TAG": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "TAG_MISMATCH": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "BAD_VERSION": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "VERSION_BEHIND": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "NOT_A_PRERELEASE": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "MARKED_AS_RELEASE": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "LINKED_BY_GONE": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "REFUSED": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "STORAGE_FULL": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "SCANS_SPENT": {
+      "retry": "no",
+      "stops_run": true,
+      "reported": false
+    },
+    "QUEUE_FULL": {
+      "retry": "later",
+      "stops_run": false,
+      "reported": false
+    },
+    "LINE_NOT_BUILT": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "BUILDER_NOT_LOCKED": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "PLAN_CHANGED": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "NO_RELEASE_FILE": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "SEVERAL_RELEASE_FILES": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": true
+    },
+    "RELEASE_FILE_UNREADABLE": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": true
+    },
+    "NO_FOLDER": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": true
+    },
+    "BUILD_FAILED": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": true
+    },
+    "BUILD_OUTPUT": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": true
+    },
+    "NOT_STORED": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": true
+    },
+    "STILL_READING": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    },
+    "BAD_REPORT": {
+      "retry": "no",
+      "stops_run": false,
+      "reported": false
+    }
+  }
+}
