@@ -24,6 +24,8 @@ UPLOAD_SECONDS, UPLOAD_WAITS = 15, 16
 
 SKIP, REFUSE = "SKIP", "REFUSE"
 RELEASE_FILE, COMMITTED_FILE, BUILD = "RELEASE_FILE", "COMMITTED_FILE", "BUILD"
+# As many as the build job of publish.yml has outputs, which GitHub takes no list for.
+MAX_BUILDS = 50
 
 
 @dataclass(frozen=True)
@@ -41,8 +43,9 @@ class Planned:
     # The release's file as GitHub lists it, or the repository's by its path.
     asset: dict[str, Any] | None = None
     path: str = ""
-    # The build's id, which names its artifact, and what built it.
+    # The build's id, which names its artifact, its number, which names its hash, and what built it.
     id: str = ""
+    number: int = 0
     built: dict[str, str] | None = None
     # The link's branch, and whether the run's commit is on it.
     branch: str = ""
@@ -238,6 +241,7 @@ def build_entry(link: dict[str, Any], number: int, source: Path) -> dict[str, An
     return {
         # The attempt too: a run keeps the artifacts of its earlier ones.
         "id": f"{call()}-{runner.attempt()}-{number}-{slug}",
+        "number": number,
         "title": runner.plain(listing["title"], 100),
         "kind": listing["kind"].lower(),
         "extension": listing["extension"],
@@ -279,16 +283,20 @@ def make(
             raise unlisted
         if found := found_file(link, assets, source):
             return found
-        if plan["build"]:
+        if plan["build"] and len(builds) < MAX_BUILDS:
             build = build_entry(link, len(builds) + 1, source)
             builds.append(build)
             made_by = {key: build[key] for key in ("line", "builder")}
-            return {"does": BUILD, "id": build["id"], "built": made_by}
+            named = {key: build[key] for key in ("id", "number")}
+            return {"does": BUILD, "built": made_by, **named}
+        past = f"A run builds {MAX_BUILDS} listings at most, and this one is past them."
         if github.pull_request:
-            return {
-                "does": SKIP,
-                "why": "This workflow does not build it, so a pull request has no file to check.",
-            }
+            why = "This workflow does not build it, so a pull request has no file to check."
+            return {"does": SKIP, "why": past if plan["build"] else why}
+        if plan["build"]:
+            raise Refused(
+                "BUILD_OUTPUT", f"{past} The others have to be published first."
+            )
         raise _portals(plan["build_refused"])
 
     planned: list[Planned] = []

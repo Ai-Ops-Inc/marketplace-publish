@@ -177,7 +177,7 @@ TO_DO = {
     "RELEASE_FILE_UNREADABLE": "If it happens again, delete the file from the release on GitHub, attach it again and run all jobs again.",
     "NO_FOLDER": "Correct the folder on the listing's Settings and run all jobs again. Or commit the folder and publish a release with a new tag. A symbolic link is not followed.",
     "BUILD_FAILED": "Open the run on GitHub and read the listing's Build job. Its last lines say what to change. After a change in the repository, publish a release with a new tag.",
-    "BUILD_OUTPUT": "Name no artifact of another job `marketplace-` and something. Otherwise run all jobs again.",
+    "BUILD_OUTPUT": "Name no artifact of another job `marketplace-` and something. Then run all jobs again. That also builds the listings past the 50 of one run, once the others are published.",
     "NOT_STORED": "If it happens again, tell Ai-OPs on the portal's Support page.",
     "STILL_READING": "Look at the listing's Settings for the outcome. Nothing has to be run again.",
     "BAD_REPORT": ASK_AI_OPS,

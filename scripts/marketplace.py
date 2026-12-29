@@ -177,6 +177,10 @@ class Publisher:
             self.built = files.built(built, {entry.id for entry in planned if entry.id})
         except Refused as refusal:
             self.strangers = refusal
+        # Null where the build job was skipped.
+        self.told: dict[str, str] = (
+            json.loads(runner.env("MARKETPLACE_BUILD_FILES") or "{}") or {}
+        )
         self.downloads = Path(tempfile.mkdtemp(dir=runner.env("RUNNER_TEMP") or None))
 
     def results(self) -> list[Result]:
@@ -278,13 +282,27 @@ class Publisher:
             return held.name, held.stat().st_size, held
         if self.strangers:
             raise self.strangers
-        if entry.id not in self.built:
-            if runner.env("MARKETPLACE_BUILD_RESULT") == "success":
+        folder = self.built.get(entry.id)
+        told = self.told.get(f"file_{entry.number}")
+        if not folder or not told:
+            if runner.env("MARKETPLACE_BUILD_RESULT") != "success":
+                raise Refused(
+                    "BUILD_FAILED", f"The build failed. Build {entry.title} shows why."
+                )
+            if not folder:
                 raise Refused("BUILD_OUTPUT", "The build left no file.")
             raise Refused(
-                "BUILD_FAILED", f"The build failed. Build {entry.title} shows why."
+                "BUILD_OUTPUT",
+                f"GitHub passed no hash of the file from Build {entry.title}. Run all jobs again, "
+                "and do not call this workflow with secrets: inherit.",
             )
-        path = files.only_file(self.built[entry.id], extension)
+        path = files.only_file(folder, extension)
+        if files.hashed(path) != told:
+            raise Refused(
+                "BUILD_OUTPUT",
+                f"{path.name} is not the file that Build {entry.title} made. Another job of "
+                "the run left an artifact under the same name.",
+            )
         return path.name, path.stat().st_size, path
 
     def _check(

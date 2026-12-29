@@ -19,11 +19,12 @@ too.
   command in the Find or Publish job, or to get a token or a grant.
 - A way to publish on a listing from a repository, a workflow or a commit it is not linked
   to.
+- A way for a job outside this workflow to have its file published as one the workflow built.
 - A lock that installs something other than what its hashes say.
 - A way to change what `v1` or a release runs.
 
-That the Build job runs the code of the repository it builds is how it works. The job has
-no token to sign in with and no secret.
+That the Build job runs the code of the repository it builds is how it works, so that code
+can change the file. The job has no token to sign in with and no secret.
 
 ## Which versions get fixes
 
