@@ -125,6 +125,13 @@ that no listing is linked to ends after the first job. GitHub gives a pull reque
 fork no token to sign in with, so the workflow checks nothing for it and says so. A pull
 request also passes, with a warning, while the portal cannot be reached.
 
+To hold a pull request whose files do not build or do not fit their listing, require these two
+checks in the branch's rules on GitHub: `marketplace / Find` and `marketplace / Publish`. The
+first word is the job's name in your `marketplace.yml`. Require both, because Publish is
+skipped when Find fails, and GitHub counts a skipped check as passed. Leave the Build checks
+out: a failed build fails Publish too, and each has its listing's title in its name, which can
+change.
+
 **Running it again is safe.** A version already on the listing is skipped. *Re-run failed
 jobs* keeps the files that were built and the same commit of this workflow. *Re-run all
 jobs* builds again, with the workflow `v1` names by then. [When a listing does not
