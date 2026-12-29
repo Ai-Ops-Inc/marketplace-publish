@@ -548,10 +548,12 @@ def fixtures(args: argparse.Namespace) -> None:
         checkout = FIXTURES / fixture["repository"]
         entry = plan.build_entry(as_linked(fixture, row, args), 1, checkout)
         with tempfile.TemporaryDirectory() as work:
-            left = files.built(
-                run_build(checkout, entry, Path(work, "job")), {entry["id"]}
-            )
+            job = Path(work, "job")
+            left = files.built(run_build(checkout, entry, job), {entry["id"]})
             file = files.only_file(left[entry["id"]], entry["extension"])
+            told = (job / "outputs").read_text(encoding="utf-8")
+            if told != f"file={files.hashed(file)}\n":
+                raise Failed(f"{fixture['repository']}: Build says of its file {told}")
             if file.name != fixture["file"]:
                 raise Failed(f"{fixture['repository']} built {file.name}.")
             check_fixture(fixture, file, args.builder, row)

@@ -69,6 +69,7 @@ def run_build(checkout: Path, entry: dict[str, Any], work: Path) -> Path:
     context = {f"matrix.{key}": str(value) for key, value in entry.items()} | {
         "github.event.repository.name": checkout.name,
         "runner.temp": str(temp),
+        "runner.environment": "github-hosted",
         "job.workflow_sha": "0" * 40,
         "job.workflow_repository": "Ai-Ops-Inc/marketplace-publish",
     }
@@ -81,6 +82,7 @@ def run_build(checkout: Path, entry: dict[str, Any], work: Path) -> Path:
         "CI": "true",
         "GITHUB_ACTIONS": "true",
         "GITHUB_PATH": str(path_file),
+        "GITHUB_OUTPUT": str(work / "outputs"),
         "GITHUB_STEP_SUMMARY": str(summary),
         "GITHUB_WORKSPACE": str(workspace),
         "RUNNER_TEMP": str(temp),

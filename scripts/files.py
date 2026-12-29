@@ -6,6 +6,7 @@ link, leaves its folder or runs what it reads.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import zipfile
@@ -79,6 +80,12 @@ def only_file(folder: Path, extension: str) -> Path:
             "BUILD_OUTPUT", f"The build left {names}, not one {extension} file."
         )
     return held[0]
+
+
+def hashed(path: Path) -> str:
+    """The file's hash and name, as the Build job's sha256sum writes them."""
+    with path.open("rb") as file:
+        return f"{hashlib.file_digest(file, 'sha256').hexdigest()}  {path.name}"
 
 
 def committed(source: Path, folder: str, extension: str) -> list[str]:

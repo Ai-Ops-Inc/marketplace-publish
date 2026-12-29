@@ -91,6 +91,60 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.find.outputs.builds) }}
+    # Publish takes a file only by the hash and name its build gave here. Any job of the run
+    # can leave an artifact of any name, and no other job can give these. GitHub leaves out
+    # an empty one, so no build blanks another's. One for each of plan.MAX_BUILDS.
+    outputs:
+      file_1: ${{ matrix.number == 1 && steps.check.outputs.file || '' }}
+      file_2: ${{ matrix.number == 2 && steps.check.outputs.file || '' }}
+      file_3: ${{ matrix.number == 3 && steps.check.outputs.file || '' }}
+      file_4: ${{ matrix.number == 4 && steps.check.outputs.file || '' }}
+      file_5: ${{ matrix.number == 5 && steps.check.outputs.file || '' }}
+      file_6: ${{ matrix.number == 6 && steps.check.outputs.file || '' }}
+      file_7: ${{ matrix.number == 7 && steps.check.outputs.file || '' }}
+      file_8: ${{ matrix.number == 8 && steps.check.outputs.file || '' }}
+      file_9: ${{ matrix.number == 9 && steps.check.outputs.file || '' }}
+      file_10: ${{ matrix.number == 10 && steps.check.outputs.file || '' }}
+      file_11: ${{ matrix.number == 11 && steps.check.outputs.file || '' }}
+      file_12: ${{ matrix.number == 12 && steps.check.outputs.file || '' }}
+      file_13: ${{ matrix.number == 13 && steps.check.outputs.file || '' }}
+      file_14: ${{ matrix.number == 14 && steps.check.outputs.file || '' }}
+      file_15: ${{ matrix.number == 15 && steps.check.outputs.file || '' }}
+      file_16: ${{ matrix.number == 16 && steps.check.outputs.file || '' }}
+      file_17: ${{ matrix.number == 17 && steps.check.outputs.file || '' }}
+      file_18: ${{ matrix.number == 18 && steps.check.outputs.file || '' }}
+      file_19: ${{ matrix.number == 19 && steps.check.outputs.file || '' }}
+      file_20: ${{ matrix.number == 20 && steps.check.outputs.file || '' }}
+      file_21: ${{ matrix.number == 21 && steps.check.outputs.file || '' }}
+      file_22: ${{ matrix.number == 22 && steps.check.outputs.file || '' }}
+      file_23: ${{ matrix.number == 23 && steps.check.outputs.file || '' }}
+      file_24: ${{ matrix.number == 24 && steps.check.outputs.file || '' }}
+      file_25: ${{ matrix.number == 25 && steps.check.outputs.file || '' }}
+      file_26: ${{ matrix.number == 26 && steps.check.outputs.file || '' }}
+      file_27: ${{ matrix.number == 27 && steps.check.outputs.file || '' }}
+      file_28: ${{ matrix.number == 28 && steps.check.outputs.file || '' }}
+      file_29: ${{ matrix.number == 29 && steps.check.outputs.file || '' }}
+      file_30: ${{ matrix.number == 30 && steps.check.outputs.file || '' }}
+      file_31: ${{ matrix.number == 31 && steps.check.outputs.file || '' }}
+      file_32: ${{ matrix.number == 32 && steps.check.outputs.file || '' }}
+      file_33: ${{ matrix.number == 33 && steps.check.outputs.file || '' }}
+      file_34: ${{ matrix.number == 34 && steps.check.outputs.file || '' }}
+      file_35: ${{ matrix.number == 35 && steps.check.outputs.file || '' }}
+      file_36: ${{ matrix.number == 36 && steps.check.outputs.file || '' }}
+      file_37: ${{ matrix.number == 37 && steps.check.outputs.file || '' }}
+      file_38: ${{ matrix.number == 38 && steps.check.outputs.file || '' }}
+      file_39: ${{ matrix.number == 39 && steps.check.outputs.file || '' }}
+      file_40: ${{ matrix.number == 40 && steps.check.outputs.file || '' }}
+      file_41: ${{ matrix.number == 41 && steps.check.outputs.file || '' }}
+      file_42: ${{ matrix.number == 42 && steps.check.outputs.file || '' }}
+      file_43: ${{ matrix.number == 43 && steps.check.outputs.file || '' }}
+      file_44: ${{ matrix.number == 44 && steps.check.outputs.file || '' }}
+      file_45: ${{ matrix.number == 45 && steps.check.outputs.file || '' }}
+      file_46: ${{ matrix.number == 46 && steps.check.outputs.file || '' }}
+      file_47: ${{ matrix.number == 47 && steps.check.outputs.file || '' }}
+      file_48: ${{ matrix.number == 48 && steps.check.outputs.file || '' }}
+      file_49: ${{ matrix.number == 49 && steps.check.outputs.file || '' }}
+      file_50: ${{ matrix.number == 50 && steps.check.outputs.file || '' }}
     env:
       KIND: ${{ matrix.kind }}
       LINE: ${{ matrix.line }}
@@ -102,13 +156,19 @@ jobs:
       SOURCE: src/${{ github.event.repository.name }}
       FOLDER: ${{ matrix.folder }}
     steps:
-      - name: Check the called commit
+      - name: Check the called commit and the runner
         env:
           WORKFLOW_SHA: ${{ job.workflow_sha }}
           WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          RUNNER_IS: ${{ runner.environment }}
         run: |
           if [[ ! "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ || "${WORKFLOW_REPOSITORY,,}" != "ai-ops-inc/marketplace-publish" ]]; then
             echo "::error::GitHub did not name the Ai-OPs workflow's repository and commit. Run the job again."
+            exit 1
+          fi
+          # The marketplace sees this in the token of the other jobs, and this job has none.
+          if [[ "$RUNNER_IS" != github-hosted ]]; then
+            echo "::error::A self-hosted runner took this job, and the workflow builds on GitHub's. No runner of yours may carry the label ubuntu-24.04."
             exit 1
           fi
       - name: Check out the Ai-OPs workflow at the called commit
@@ -175,6 +235,7 @@ jobs:
             exit 1
           fi
       - name: Check the built file
+        id: check
         run: |
           shopt -s nullglob
           files=("$RUNNER_TEMP/out/$LISTING_ID"/*)
@@ -182,6 +243,8 @@ jobs:
             echo "::error::The build left ${#files[@]} files in its output, not one $EXTENSION file."
             exit 1
           fi
+          # The hash and the name, on one line whatever the name holds.
+          echo "file=$(cd "$RUNNER_TEMP/out/$LISTING_ID" && sha256sum -- *)" >> "$GITHUB_OUTPUT"
       - name: Pass the file to the publish job
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -259,6 +322,7 @@ jobs:
           MARKETPLACE_WORKFLOW_SHA: ${{ job.workflow_sha }}
           MARKETPLACE_PLAN: ${{ needs.find.outputs.plan }}
           MARKETPLACE_BUILD_RESULT: ${{ needs.build.result }}
+          MARKETPLACE_BUILD_FILES: ${{ toJSON(needs.build.outputs) }}
           # Every upload and read together, so the job ends inside its 60-minute timeout.
           MARKETPLACE_BUDGET_SECONDS: "3000"
         run: >

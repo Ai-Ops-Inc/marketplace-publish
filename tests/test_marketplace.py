@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import door
+import files
 import marketplace
 import plan
 import pytest
@@ -93,10 +94,10 @@ def job(
 def built(tmp_path: Path) -> Callable[..., list[str]]:
     """Leaves what a build did, by its id, and gives Publish's argument for it."""
 
-    def leave(files: dict[str, str]) -> list[str]:
+    def leave(left: dict[str, str]) -> list[str]:
         root = tmp_path / "built"
-        for id, name in files.items():
-            folder = root / id if len(files) == 1 else root / f"marketplace-{id}" / id
+        for id, name in left.items():
+            folder = root / id if len(left) == 1 else root / f"marketplace-{id}" / id
             folder.mkdir(parents=True)
             library = {"library": {"name": "energy-library", "version": "2.2.0"}}
             with zipfile.ZipFile(folder / name, "w") as archive:
@@ -112,10 +113,25 @@ def then_publish(
 ) -> Callable[..., Job]:
     """Publish, after the job that gave the plan and what its builds left."""
 
-    def run(found: Job, left: dict[str, str] | None = None, builds: str = "success"):
+    def run(
+        found: Job,
+        left: dict[str, str] | None = None,
+        builds: str = "success",
+        told: Callable[[str], dict[str, str]] | None = None,
+    ) -> Job:
         environ.setenv("MARKETPLACE_PLAN", json.dumps(found.outputs["plan"]))
         environ.setenv("MARKETPLACE_BUILD_RESULT", builds)
-        return job("publish", *built(left or {}))
+        arguments = built(left or {})
+        # What each build says of its file, by the number in its id.
+        said = {
+            f"file_{path.parent.name.split('-')[2]}": files.hashed(path)
+            for path in Path(arguments[-1]).rglob("*.*")
+        }
+        environ.setenv(
+            "MARKETPLACE_BUILD_FILES",
+            json.dumps(told(said["file_1"]) if told else said),
+        )
+        return job("publish", *arguments)
 
     return run
 
@@ -177,6 +193,51 @@ def test_a_built_library_is_sent_and_published(
         "message": "Published 1.5.0.",
         "built": {"line": "1.x", "builder": "1.3.4"},
     }
+
+
+@pytest.mark.parametrize(
+    ("builds", "told", "code", "why"),
+    [
+        (
+            "success",
+            lambda line: {"file_1": "0" * 64 + line[64:]},
+            "BUILD_OUTPUT",
+            "is not the file that Build Energy library made",
+        ),
+        (
+            "success",
+            lambda line: {"file_1": line.replace("2.2.0", "9.9.9")},
+            "BUILD_OUTPUT",
+            "is not the file that Build Energy library made",
+        ),
+        # Another listing's build made it.
+        (
+            "success",
+            lambda line: {"file_2": line},
+            "BUILD_OUTPUT",
+            "GitHub passed no hash of the file from Build Energy library",
+        ),
+        ("failure", lambda line: {}, "BUILD_FAILED", "Build Energy library shows why"),
+    ],
+    ids=["other-bytes", "other-name", "other-build", "failed-build"],
+)
+def test_a_file_that_the_listing_s_own_build_did_not_make_is_not_sent(
+    job: Runs,
+    then_publish: Callable[..., Job],
+    portal: Portal,
+    builds: str,
+    told: Callable[[str], dict[str, str]],
+    code: str,
+    why: str,
+) -> None:
+    one(portal)
+    found = job("find")
+    portal.says("failure-recorded")
+    done = then_publish(found, LIBRARY, builds, told)
+    result = done.results["Energy library"]
+    assert (done.code, result["outcome"], result["code"]) == (1, "FAILED", code)
+    assert why in result["message"]
+    assert (portal.sent(START), portal.stored) == ([], [])
 
 
 def test_a_model_in_the_listing_s_folder_is_published(

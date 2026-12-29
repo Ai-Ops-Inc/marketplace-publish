@@ -107,7 +107,8 @@ version, such as `acme_tools-1.2.0.kcl`.
 
 **Otherwise the workflow builds the file**, or takes a model or symbol pack from the
 listing's folder. The builds run side by side, and one that fails does not stop the others.
-The run fails at the end, and the listing's Settings say why.
+The run fails at the end, and the listing's Settings say why. A run builds 50 listings at
+most. Run all jobs again for the rest.
 
 **A version can stay a draft**, and an admin of the listing publishes it from the portal. The
 run's summary gives the reason, which is one of these:
@@ -124,6 +125,13 @@ with the listing's, and warns when its version is already used. A pull request t
 that no listing is linked to ends after the first job. GitHub gives a pull request from a
 fork no token to sign in with, so the workflow checks nothing for it and says so. A pull
 request also passes, with a warning, while the portal cannot be reached.
+
+To hold a pull request whose files do not build or do not fit their listing, require these two
+checks in the branch's rules on GitHub: `marketplace / Find` and `marketplace / Publish`. The
+first word is the job's name in your `marketplace.yml`. Require both, because Publish is
+skipped when Find fails, and GitHub counts a skipped check as passed. Leave the Build checks
+out: a failed build fails Publish too, and each has its listing's title in its name, which can
+change.
 
 **Running it again is safe.** A version already on the listing is skipped. *Re-run failed
 jobs* keeps the files that were built and the same commit of this workflow. *Re-run all
@@ -158,7 +166,7 @@ flowchart LR
 - `permissions` in your file are the most the workflow can have. Give it `contents: read`
   and `id-token: write`, and nothing else.
 - Everything runs on GitHub's `ubuntu-24.04` runners. The marketplace accepts no run from a
-  self-hosted one.
+  self-hosted one, and Build stops on one.
 - A built file passes between the jobs as an artifact of the run, which GitHub deletes
   after 7 days. In a public repository, anyone signed in to GitHub can download it.
 
@@ -385,7 +393,7 @@ wrong with the file.
 | `RELEASE_FILE_UNREADABLE` | GitHub did not give the release's file to the run. Run all jobs again. | If it happens again, delete the file from the release on GitHub, attach it again and run all jobs again. |
 | `NO_FOLDER` | The repository has no such folder at the release's tag as the one the listing is linked to. | Correct the folder on the listing's Settings and run all jobs again. Or commit the folder and publish a release with a new tag. A symbolic link is not followed. |
 | `BUILD_FAILED` | The build failed, so nothing was published. The run on GitHub shows why. | Open the run on GitHub and read the listing's Build job. Its last lines say what to change. After a change in the repository, publish a release with a new tag. |
-| `BUILD_OUTPUT` | The build did not leave exactly one file for the listing, so nothing was published. | Name no artifact of another job `marketplace-` and something. Otherwise run all jobs again. |
+| `BUILD_OUTPUT` | The build did not leave exactly one file for the listing, so nothing was published. | Name no artifact of another job `marketplace-` and something. Then run all jobs again. That also builds the listings past the 50 of one run, once the others are published. |
 | `NOT_STORED` | The file could not be sent to the portal's storage. Run the failed jobs again. | If it happens again, tell Ai-OPs on the portal's Support page. |
 | `STILL_READING` | The run ended while the portal was reading the file. The listing's Settings show the outcome, and running the job again before then skips the listing. | Look at the listing's Settings for the outcome. Nothing has to be run again. |
 | `BAD_REPORT` | The code is not one the workflow reports. | Run all jobs again. If it happens again, tell Ai-OPs on the portal's Support page. |
@@ -404,16 +412,18 @@ wrong with the file.
   tag ruleset, or have the link make drafts, which an admin of the listing publishes.
 - **Build runs your repository's code.** So does any other job that builds it. Whoever can
   push to the repository, or have a pull request run, chooses that code.
-- **The builds of one run are not walled off from each other.** Listings of one repository
-  share its code and its artifacts, so a build could hand in a file for another listing of
-  the same repository. The marketplace checks the package name of a listing that has one.
+- **Publish takes a listing's file from its Build job.** The job gives the file's name and
+  SHA-256 as an output, which no job outside this workflow can set, and Publish refuses any
+  other file. The builds of one run are not fully walled off from each other: code that takes
+  over the runner of one could hand in a file for another listing of the same repository.
 - **If a cloud account trusts your repository's GitHub tokens**, name the workflow in the
   trust and not only the repository. Any job with `id-token: write` can ask for a token
   that carries your repository's name, those of this workflow included. Require the claim
   `job_workflow_ref` to be the workflow you deploy with. This workflow asks for a token
   for the marketplace's audience alone.
-- **A published file is yours.** That the workflow built it says how it was made. It does not
-  say Ai-OPs reviewed it.
+- **A published file is yours.** That the workflow built it says which builder ran. A
+  library's code runs during its build and can change the file. It does not say Ai-OPs
+  reviewed it.
 
 Report a vulnerability as [SECURITY.md](SECURITY.md) says.
 

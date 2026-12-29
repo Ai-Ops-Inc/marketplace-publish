@@ -80,7 +80,11 @@ def test_the_workflow_gives_each_job_what_its_script_reads() -> None:
             r"env\(.(MARKETPLACE_\w+|GITHUB_TOKEN).\)", path.read_text()
         )
     }
-    publishes = {"MARKETPLACE_PLAN", "MARKETPLACE_BUILD_RESULT"}
+    publishes = {
+        "MARKETPLACE_PLAN",
+        "MARKETPLACE_BUILD_RESULT",
+        "MARKETPLACE_BUILD_FILES",
+    }
     assert job_step("find")["env"].keys() == read - publishes
     assert job_step("publish")["env"].keys() == read
 
@@ -126,6 +130,16 @@ def test_the_readme_gives_the_workflow_s_times() -> None:
         if "retention-days" in step.get("with", {})
     )
     assert f"which GitHub deletes after {days} days." in readme
+
+
+def test_each_build_gives_the_hash_of_its_own_file_alone() -> None:
+    build = WORKFLOW["jobs"]["build"]
+    assert build["outputs"] == {
+        f"file_{n}": f"${{{{ matrix.number == {n} && steps.check.outputs.file || '' }}}}"
+        for n in range(1, plan.MAX_BUILDS + 1)
+    }
+    (check,) = (step for step in build["steps"] if step.get("id") == "check")
+    assert 'echo "file=' in check["run"]
 
 
 def test_the_jobs_agree_on_a_build(monkeypatch: pytest.MonkeyPatch) -> None:

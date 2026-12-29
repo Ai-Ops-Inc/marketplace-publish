@@ -76,6 +76,7 @@ def test_a_file_is_the_release_s_or_the_folder_s_or_built_or_missing(
     assert by_title["Field tools"].built == {"line": "1.x", "builder": "1.3.4"}
     assert builds[1] == {
         "id": "8ea3006c-2-2-field-tools",
+        "number": 2,
         "title": "Field tools",
         "kind": "kps",
         "extension": ".kps",
@@ -256,6 +257,30 @@ def test_a_pull_request_has_nothing_to_check_where_nothing_is_built(
         "Pump model": ("SKIP", ""),
     }
     assert len(builds) == 2
+
+
+@pytest.mark.parametrize(
+    ("pull_request", "expected"),
+    [(False, ("REFUSE", "BUILD_OUTPUT")), (True, ("SKIP", ""))],
+    ids=["release", "pull-request"],
+)
+def test_a_listing_past_the_builds_of_one_run_is_not_built(
+    environ: pytest.MonkeyPatch,
+    source: Path,
+    clock: Clock,
+    pull_request: bool,
+    expected: tuple[str, str],
+) -> None:
+    environ.setattr(plan, "MAX_BUILDS", 1)
+    if pull_request:
+        environ.setenv("GITHUB_EVENT_NAME", "pull_request")
+    run = GitHub(Budget(600), pull_request)
+    found, builds = plan.make(list(links().values()), run, source)
+    assert planned(found)["Energy library"] == ("BUILD", "")
+    assert planned(found)["Field tools"] == expected
+    why = {entry.title: entry.why for entry in found}["Field tools"]
+    assert why.startswith("A run builds 1 listings at most")
+    assert [build["number"] for build in builds] == [1]
 
 
 def test_a_run_the_portal_does_not_know_as_the_workflow_s_stops(
